@@ -42,7 +42,13 @@ endfunction()
 function(_1kfetch_dist package_name)
   set(_prebuilt_root ${CMAKE_CURRENT_LIST_DIR}/_x)
 
-  if(_1KFETCH_UPGRADE AND IS_DIRECTORY ${_prebuilt_root})
+  set(_stamp_file ${_prebuilt_root}/.1kdist-version)
+  set(_stamp "")
+  if(EXISTS ${_stamp_file})
+    file(READ ${_stamp_file} _stamp)
+  endif()
+
+  if(IS_DIRECTORY ${_prebuilt_root} AND (_1KFETCH_UPGRADE OR (_1kdist_ver AND NOT _stamp STREQUAL "${_1kdist_ver}")))
     file(REMOVE_RECURSE ${_prebuilt_root})
   endif()
 
@@ -70,6 +76,7 @@ function(_1kfetch_dist package_name)
 
     if(IS_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/${package_name})
       file(RENAME ${CMAKE_CURRENT_LIST_DIR}/${package_name} ${_prebuilt_root})
+      file(WRITE ${_stamp_file} "${_1kdist_ver}")
     else() # download may fail
       file(REMOVE ${package_store})
       message(FATAL_ERROR "The package ${package_store} is malformed, please try again!")
