@@ -110,6 +110,7 @@ public:
     void endRenderPass() override;
 
     void endFrame() override;
+    void setVSync(bool enabled) override;
     void submitCurrentFrameCommands(bool waitForCompletion) override;
 
     void setScissorRect(bool enabled, float x, float y, float width, float height) override;
@@ -156,6 +157,7 @@ protected:
     UINT _syncInterval{0};
     UINT _presentFlags{0};
     BOOL _allowTearing{FALSE};
+    bool _bltMode{false};
     HRESULT _lastPresentError{S_OK};
 
     tlx::hash_map<uint32_t, ComPtr<ID3D11RasterizerState>> _rasterStateCache;

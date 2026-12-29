@@ -390,8 +390,7 @@ void GraphicsContextImpl::recreateSwapchain()
     VkPresentModeKHR chosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;  // guaranteed
 
 #if !defined(__ANDROID__)
-    auto& contextAttrs = Application::getContextAttrs();
-    if (!contextAttrs.vsync)
+    if (!_vsync.value_or(Application::getContextAttrs().vsync))
     {
         for (auto& pm : presentModes)
         {
@@ -642,6 +641,12 @@ void GraphicsContextImpl::endRenderPass()
     AX_SAFE_RELEASE_NULL(_indexBuffer);
     AX_SAFE_RELEASE_NULL(_vertexBuffer);
     AX_SAFE_RELEASE_NULL(_instanceBuffer);
+}
+
+void GraphicsContextImpl::setVSync(bool enabled)
+{
+    _vsync          = enabled;
+    _swapchainDirty = true;
 }
 
 void GraphicsContextImpl::endFrame()

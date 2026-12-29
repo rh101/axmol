@@ -6,6 +6,8 @@
  SPDX-License-Identifier: MIT
  ****************************************************************************/
 #pragma once
+
+#include <optional>
 #include "axmol/rhi/GraphicsContext.h"
 #include "axmol/rhi/vulkan/GraphicsPipelineVK.h"
 #include "axmol/rhi/vulkan/ComputePipelineVK.h"
@@ -119,6 +121,7 @@ public:
 
     void endRenderPass() override;
     void endFrame() override;
+    void setVSync(bool enabled) override;
     void submitCurrentFrameCommands(bool waitForCompletion) override;
 
     void readPixels(RenderTarget* rt, std::function<void(const PixelBufferDesc&)> callback) override;
@@ -257,6 +260,7 @@ private:
     tlx::pod_vector<VkDescriptorBufferInfo> _descriptorBufferInfos;
 
     bool _swapchainDirty{false};
+    std::optional<bool> _vsync;
     bool _inFrame{false};
     bool _suboptimal{false};
     bool _frameAcquireSemaphoreConsumed{false};

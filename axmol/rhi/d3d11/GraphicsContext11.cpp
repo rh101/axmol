@@ -123,8 +123,7 @@ GraphicsContextImpl::GraphicsContextImpl(GraphicsDeviceImpl* driver, SurfaceHand
         if (SUCCEEDED(factory.As(&factory5)))
             factory5->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &_allowTearing, sizeof(_allowTearing));
 
-        // Axmol-v3 D3D11 doesn't support change vsync runtime, so don't enable tearing if vsync is on.
-        _swapChainFlags = _allowTearing && !contextAttrs.vsync ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+        _swapChainFlags = _allowTearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
 
 #if AX_TARGET_PLATFORM == AX_PLATFORM_WIN32
         DXGI_SWAP_CHAIN_DESC1 desc1 = {};
@@ -238,18 +237,7 @@ GraphicsContextImpl::GraphicsContextImpl(GraphicsDeviceImpl* driver, SurfaceHand
     } while (false);
 
     // control vsync
-    if (contextAttrs.vsync)
-    {
-        _syncInterval = 1;
-        _presentFlags = 0;
-    }
-    else
-    {
-        _syncInterval = 0;
-        _presentFlags = DXGI_PRESENT_DO_NOT_WAIT;
-        if (_allowTearing)
-            _presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
-    }
+    setVSync(contextAttrs.vsync);
 
 #if AX_TARGET_PLATFORM == AX_PLATFORM_WIN32
     // Fallback to DXGI 1.1 blt mode if flip mode fail
@@ -261,6 +249,8 @@ GraphicsContextImpl::GraphicsContextImpl(GraphicsDeviceImpl* driver, SurfaceHand
 
         // Force disable vsync on DXGI 1.1 (Win7 RTM/SP1) to avoid severe frame stall
         _syncInterval = 0;
+        _presentFlags = 0;
+        _bltMode      = true;
 
         DXGI_SWAP_CHAIN_DESC scDesc               = {};
         scDesc.BufferCount                        = 2;
@@ -876,6 +866,17 @@ void GraphicsContextImpl::prepareDrawing()
 
     // depth stencil
     _depthStencilState->apply(context, _stencilReferenceValue);
+}
+
+void GraphicsContextImpl::setVSync(bool enabled)
+{
+    if (_bltMode)
+        return;
+
+    _syncInterval = enabled ? 1 : 0;
+    _presentFlags = enabled ? 0 : DXGI_PRESENT_DO_NOT_WAIT;
+    if (!enabled && _allowTearing)
+        _presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 }
 
 void GraphicsContextImpl::endFrame()

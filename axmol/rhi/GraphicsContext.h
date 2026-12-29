@@ -293,6 +293,8 @@ public:
      */
     virtual uint64_t getCompletedFenceValue() const;
 
+    virtual void setVSync(bool /*enabled*/) {}
+
     static bool validateTextureCopy(const Texture* src, const Texture* dst);
 
 protected:

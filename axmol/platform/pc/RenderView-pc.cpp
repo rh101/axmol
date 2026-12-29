@@ -1483,6 +1483,18 @@ float RenderView::getWindowZoomFactor() const
     return _windowZoomFactor;
 }
 
+void RenderView::setVSync(bool enabled)
+{
+#if AX_ENABLE_GL
+    if (rhi::GraphicsCore::isOpenGL())
+    {
+        glfwSwapInterval(enabled ? 1 : 0);
+        return;
+    }
+#endif
+    Director::getInstance()->getRenderer()->getContext()->setVSync(enabled);
+}
+
 bool RenderView::isFullscreen() const
 {
     return (_monitor != nullptr);

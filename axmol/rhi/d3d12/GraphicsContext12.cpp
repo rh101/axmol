@@ -105,18 +105,7 @@ GraphicsContextImpl::GraphicsContextImpl(GraphicsDeviceImpl* driver, SurfaceHand
     // vsync control
     auto& contextAttrs = Application::getContextAttrs();
     _renderScaleMode   = contextAttrs.renderScaleMode;
-    if (contextAttrs.vsync)
-    {
-        _syncInterval = 1;
-        _presentFlags = 0;
-    }
-    else
-    {
-        _syncInterval = 0;
-        _presentFlags = DXGI_PRESENT_DO_NOT_WAIT;
-        if (allowTearing)
-            _presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
-    }
+    setVSync(contextAttrs.vsync);
 
     HRESULT hr = E_FAIL;
     ComPtr<IDXGISwapChain> swapchain;
@@ -473,6 +462,14 @@ void GraphicsContextImpl::submitCurrentFrameCommands(bool /*waitForCompletion*/)
     auto srvHeap                   = _srvHeaps[_frameIndex].Get();
     ID3D12DescriptorHeap* heaps[2] = {srvHeap, samplerHeap};
     _currentCmdList->SetDescriptorHeaps(2, heaps);
+}
+
+void GraphicsContextImpl::setVSync(bool enabled)
+{
+    _syncInterval = enabled ? 1 : 0;
+    _presentFlags = enabled ? 0 : DXGI_PRESENT_DO_NOT_WAIT;
+    if (!enabled && (_swapchainFlags & DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING))
+        _presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 }
 
 void GraphicsContextImpl::endFrame()

@@ -74,6 +74,8 @@ public:
     void setFullscreen(GLFWmonitor* monitor, int w, int h, int refreshRate);
     void setWindowed(int width, int height, bool borderless = false);
 
+    void setVSync(bool enabled);
+
     Vec2 getNativeWindowSize() const override;
 
     void getWindowPosition(int* xpos, int* ypos);
