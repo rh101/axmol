@@ -12,7 +12,11 @@ endmacro()
 axslcc_option(AXSLCC_SOURCE_FILE_EXTENSIONS ".hlsl")
 axslcc_option(AXSLCC_OUT_DIR ${CMAKE_BINARY_DIR}/runtime/axslc)
 axslcc_option(AXSLCC_FIND_PROG_ROOT "")
-axslcc_option(AXSLCC_FLAGS "-S")
+if(WIN32)
+  axslcc_option(AXSLCC_FLAGS "")
+else()
+  axslcc_option(AXSLCC_FLAGS "-S")
+endif()
 # Shader optimization level. Defaults to -O2 because unoptimized (-O0) SPIR-V
 # shaders (such as Effekseer's GPU particle compute/render shaders) can make
 # Adreno 660 (driver 512.530) fail vkCreateComputePipelines / vkCreateGraphicsPipelines
