@@ -100,7 +100,13 @@ bool FileUtilsWin32::init()
 
     // make sure any path relative to exe dir can be found when app working directory location not exe path
     if (!startedFromSelfLocation)
+    {
         addSearchPath(s_exeDir);
+
+        const std::string contentDir = s_exeDir + AX_CONTENT_DIR;
+        if (isDirectoryExistInternal(contentDir))
+            addSearchPath(contentDir);
+    }
 
     return bRet;
 }
