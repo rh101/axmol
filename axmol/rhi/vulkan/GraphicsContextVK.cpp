@@ -424,7 +424,7 @@ void GraphicsContextImpl::recreateSwapchain()
     }
     if (extent.width == 0 || extent.height == 0)
     {
-        AXLOGE("axmol: Failed to create swapchain: extent width/height is 0");
+        return;
     }
 
     const auto maxImageCount = caps.maxImageCount == 0 ? (std::numeric_limits<uint32_t>::max)() : caps.maxImageCount;
@@ -544,6 +544,8 @@ bool GraphicsContextImpl::beginFrame()
     {
         vkDeviceWaitIdle(_device);
         recreateSwapchain();
+        if (_swapchainDirty)
+            return false;
     }
 
     if (_lastError)
