@@ -74,6 +74,13 @@ public:
     void setFullscreen(GLFWmonitor* monitor, int w, int h, int refreshRate);
     void setWindowed(int width, int height, bool borderless = false);
 
+    /**
+     * Enables or disables V-Sync while the application is running. The value at startup is ContextAttrs::vsync.
+     *
+     * @param enabled True to wait for the vertical blank of the display, false to present frames immediately.
+     *
+     * @note It has no effect with Metal.
+     */
     void setVSync(bool enabled);
 
     Vec2 getNativeWindowSize() const override;

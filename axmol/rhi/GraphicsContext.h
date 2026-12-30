@@ -293,6 +293,11 @@ public:
      */
     virtual uint64_t getCompletedFenceValue() const;
 
+    /**
+     * Enables or disables V-Sync for the frames that follow.
+     * The default implementation does nothing. With OpenGL, V-Sync is set through RenderView.
+     * @param enabled Specifies whether to wait for the vertical blank of the display.
+     */
     virtual void setVSync(bool /*enabled*/) {}
 
     static bool validateTextureCopy(const Texture* src, const Texture* dst);
