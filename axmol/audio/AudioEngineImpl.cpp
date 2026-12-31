@@ -741,7 +741,6 @@ void AudioEngineImpl::setPitch(AudioId audioID, float pitch)
         return;
 
     auto player = iter->second;
-    lck.unlock();
 
     player->_pitch = pitch;
 
