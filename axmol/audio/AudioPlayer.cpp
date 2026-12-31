@@ -221,6 +221,10 @@ bool AudioPlayer::play2d()
             if (_stopping)
                 break;
 
+            // A paused sound has to be in the initial state, because a reused source is still in the stopped state
+            if (_paused)
+                alSourceRewind(_alSource);
+
             if (_streamingSource)
             {
                 // To continuously stream audio from a source without interruption, buffer queuing is required.
@@ -235,7 +239,8 @@ bool AudioPlayer::play2d()
                 CHECK_AL_ERROR_DEBUG();
             }
 
-            alSourcePlay(_alSource);
+            if (!_paused)
+                alSourcePlay(_alSource);
         }
 
         auto alError = alGetError();
@@ -245,15 +250,16 @@ bool AudioPlayer::play2d()
             break;
         }
 
+        const ALint expectedState = _paused ? AL_INITIAL : AL_PLAYING;
         ALint state;
         alGetSourcei(_alSource, AL_SOURCE_STATE, &state);
-        if (state != AL_PLAYING)
-            AXLOGE("state isn't playing, {}, {}, cache id={}, player id={}", state, _audioCache->_fileFullPath,
+        if (state != expectedState)
+            AXLOGE("unexpected state, {}, {}, cache id={}, player id={}", state, _audioCache->_fileFullPath,
                    _audioCache->_id, _id);
 
         // OpenAL framework: sometime when switch audio too fast, the result state will error, but there is no any
         // alError, so just skip for workaround.
-        assert(state == AL_PLAYING);
+        assert(state == expectedState);
 
         if (!_streamingSource && _currTime >= 0.0f)
         {
@@ -347,6 +353,9 @@ bool AudioPlayer::play3d()
             if (_stopping)
                 break;
 
+            if (_paused)
+                alSourceRewind(_alSource);
+
             if (_streamingSource)
             {
                 // To continuously stream audio from a source without interruption, buffer queuing is required.
@@ -361,7 +370,8 @@ bool AudioPlayer::play3d()
                 CHECK_AL_ERROR_DEBUG();
             }
 
-            alSourcePlay(_alSource);
+            if (!_paused)
+                alSourcePlay(_alSource);
         }
 
         auto alError = alGetError();
@@ -371,15 +381,16 @@ bool AudioPlayer::play3d()
             break;
         }
 
+        const ALint expectedState = _paused ? AL_INITIAL : AL_PLAYING;
         ALint state;
         alGetSourcei(_alSource, AL_SOURCE_STATE, &state);
-        if (state != AL_PLAYING)
-            AXLOGE("state isn't playing, {}, {}, cache id={}, player id={}", state, _audioCache->_fileFullPath,
+        if (state != expectedState)
+            AXLOGE("unexpected state, {}, {}, cache id={}, player id={}", state, _audioCache->_fileFullPath,
                    _audioCache->_id, _id);
 
         // OpenAL framework: sometime when switch audio too fast, the result state will error, but there is no any
         // alError, so just skip for workaround.
-        assert(state == AL_PLAYING);
+        assert(state == expectedState);
 
         if (!_streamingSource && _currTime >= 0.0f)
         {
@@ -516,7 +527,7 @@ void AudioPlayer::rotateBufferThread(int offsetFrame)
                 }
             }
             /* Make sure the source hasn't underrun */
-            else if (sourceState != AL_PAUSED)
+            else if (sourceState != AL_PAUSED && sourceState != AL_INITIAL)
             {
                 ALint queued;
 

@@ -45,6 +45,8 @@ public:
     void setLoop(AudioId audioID, bool loop);
     bool pause(AudioId audioID);
     bool resume(AudioId audioID);
+    /** Returns whether the file of an audio instance is loaded, so that it can be heard. */
+    bool isReady(AudioId audioID);
     void stop(AudioId audioID);
     void stopAll();
     float getDuration(AudioId audioID);

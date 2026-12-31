@@ -655,9 +655,11 @@ void AudioEngineImpl::_play2d(AudioCache* cache, AudioId audioID)
         if (player->play2d())
         {
             _director->postTask([audioID]() {
-                if (AudioEngine::_audioIDInfoMap.find(audioID) != AudioEngine::_audioIDInfoMap.end())
+                auto it = AudioEngine::_audioIDInfoMap.find(audioID);
+                if (it != AudioEngine::_audioIDInfoMap.end() &&
+                    it->second.state == AudioEngine::AudioState::INITIALIZING)
                 {
-                    AudioEngine::_audioIDInfoMap[audioID].state = AudioEngine::AudioState::PLAYING;
+                    it->second.state = AudioEngine::AudioState::PLAYING;
                 }
             });
         }
@@ -683,9 +685,11 @@ void AudioEngineImpl::_play3d(AudioCache* cache, int audioID)
         if (player->play3d())
         {
             _director->postTask([audioID]() {
-                if (AudioEngine::_audioIDInfoMap.find(audioID) != AudioEngine::_audioIDInfoMap.end())
+                auto it = AudioEngine::_audioIDInfoMap.find(audioID);
+                if (it != AudioEngine::_audioIDInfoMap.end() &&
+                    it->second.state == AudioEngine::AudioState::INITIALIZING)
                 {
-                    AudioEngine::_audioIDInfoMap[audioID].state = AudioEngine::AudioState::PLAYING;
+                    it->second.state = AudioEngine::AudioState::PLAYING;
                 }
             });
         }
@@ -805,9 +809,8 @@ bool AudioEngineImpl::pause(AudioId audioID)
     if (iter == _audioPlayers.end())
         return false;
 
-    auto player = iter->second;
-
-    lck.unlock();
+    auto player     = iter->second;
+    player->_paused = true;
 
     bool ret = true;
     alSourcePause(player->_alSource);
@@ -830,8 +833,10 @@ bool AudioEngineImpl::resume(AudioId audioID)
     if (iter == _audioPlayers.end())
         return false;
 
-    auto player = iter->second;
-    lck.unlock();
+    auto player     = iter->second;
+    player->_paused = false;
+    if (!player->_ready)
+        return true;
 
     alSourcePlay(player->_alSource);
 
@@ -843,6 +848,13 @@ bool AudioEngineImpl::resume(AudioId audioID)
     }
 
     return ret;
+}
+
+bool AudioEngineImpl::isReady(AudioId audioID)
+{
+    std::lock_guard<std::recursive_mutex> lck(_threadMutex);
+    auto iter = _audioPlayers.find(audioID);
+    return iter != _audioPlayers.end() && iter->second->_ready;
 }
 
 void AudioEngineImpl::stop(AudioId audioID)

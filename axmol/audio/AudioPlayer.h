@@ -65,6 +65,7 @@ protected:
     bool _stopping{false};
     bool _removeByAudioEngine{false};
     bool _ready{false};
+    bool _paused{false};
     ALuint _alSource{0};
 
     // play by circular buffer

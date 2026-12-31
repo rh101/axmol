@@ -314,7 +314,7 @@ float AudioEngine::getPitch(AudioId audioID)
 void AudioEngine::pause(AudioId audioID)
 {
     auto it = _audioIDInfoMap.find(audioID);
-    if (it != _audioIDInfoMap.end() && it->second.state == AudioState::PLAYING)
+    if (it != _audioIDInfoMap.end() && it->second.state != AudioState::PAUSED)
     {
         _audioEngineImpl->pause(audioID);
         it->second.state = AudioState::PAUSED;
@@ -326,7 +326,7 @@ void AudioEngine::pauseAll()
     auto itEnd = _audioIDInfoMap.end();
     for (auto it = _audioIDInfoMap.begin(); it != itEnd; ++it)
     {
-        if (it->second.state == AudioState::PLAYING)
+        if (it->second.state != AudioState::PAUSED)
         {
             _audioEngineImpl->pause(it->first);
             it->second.state = AudioState::PAUSED;
@@ -340,7 +340,7 @@ void AudioEngine::resume(AudioId audioID)
     if (it != _audioIDInfoMap.end() && it->second.state == AudioState::PAUSED)
     {
         _audioEngineImpl->resume(audioID);
-        it->second.state = AudioState::PLAYING;
+        it->second.state = _audioEngineImpl->isReady(audioID) ? AudioState::PLAYING : AudioState::INITIALIZING;
     }
 }
 
@@ -352,7 +352,7 @@ void AudioEngine::resumeAll()
         if (it->second.state == AudioState::PAUSED)
         {
             _audioEngineImpl->resume(it->first);
-            it->second.state = AudioState::PLAYING;
+            it->second.state = _audioEngineImpl->isReady(it->first) ? AudioState::PLAYING : AudioState::INITIALIZING;
         }
     }
 }
